@@ -1,0 +1,915 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgroAI Shovot — Issiqxona va tomorqa uchun AI agronom</title>
+  <meta name="description" content="Xorazm va Shovot sharoitida ekin kasalliklarini rasm orqali aniqlab, sho'rlanish va tejamkor sug'orishga mos o'zbekcha tavsiya beruvchi AI platforma." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2314532d'/%3E%3Cpath d='M48 16C30 16 18 26 18 44c0 2 .3 3.4.6 4.4C20.6 48.7 22 49 24 49c18 0 28-12 28-30 0-1.1-.1-2-.2-3H48zm-20 26c4-8 10-14 18-18-6 6-11 13-14 21-1.6-.6-3-1.6-4-3z' fill='%23dcfce7'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #f3f7f2;
+      --surface: #ffffff;
+      --surface-soft: #f7faf6;
+      --ink: #132217;
+      --muted: #4b5e50;
+      --line: #d6e2d7;
+      --brand: #156236;
+      --brand-dark: #0f4a28;
+      --brand-soft: #e6f4ea;
+      --amber-bg: #fef6e4;
+      --amber-ink: #8a5300;
+      --red-bg: #fdecec;
+      --red-ink: #991b1b;
+      --shadow: 0 10px 30px rgba(19, 34, 23, 0.06);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at 12% 0%, #e1f1e3 0%, transparent 42%),
+        radial-gradient(circle at 92% 8%, #e9f3df 0%, transparent 36%),
+        var(--bg);
+      color: var(--ink);
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      width: min(1040px, calc(100% - 28px));
+      margin: 0 auto;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(10px);
+      background: rgba(243, 247, 242, 0.86);
+      border-bottom: 1px solid rgba(214, 226, 215, 0.85);
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 64px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--ink);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      font-size: 17px;
+    }
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--brand), #1f8a4c);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-weight: 800;
+      font-size: 15px;
+      box-shadow: 0 4px 12px rgba(21, 98, 54, 0.25);
+    }
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .nav-link {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 6px 8px;
+    }
+    .nav-link:hover { color: var(--ink); }
+    .quota-pill {
+      background: var(--brand-soft);
+      color: var(--brand-dark);
+      border: 1px solid #c5e3cd;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .hero {
+      padding: 34px 0 18px;
+      display: grid;
+      gap: 14px;
+    }
+    .eyebrow {
+      display: inline-flex;
+      width: fit-content;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--brand);
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(28px, 4.4vw, 44px);
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      max-width: 19ch;
+    }
+    .hero-sub {
+      margin: 0;
+      color: var(--muted);
+      font-size: 16px;
+      max-width: 62ch;
+    }
+    .trust-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 2px;
+    }
+    .trust-chip {
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12.5px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 18px;
+      margin: 14px 0 30px;
+      align-items: start;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    .card-title {
+      margin: 0 0 4px;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+    .card-sub {
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: 13.5px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin: 14px 0 7px;
+      color: var(--ink);
+    }
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .chip-btn {
+      border: 1px solid var(--line);
+      background: var(--surface-soft);
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+    .chip-btn:hover { border-color: #9ec0a6; }
+    .chip-btn.active {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #fff;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    select, input[type="text"] {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: var(--surface-soft);
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-family: inherit;
+    }
+    select:focus, input[type="text"]:focus {
+      outline: 2px solid rgba(21, 98, 54, 0.22);
+      border-color: var(--brand);
+    }
+
+    .dropzone {
+      position: relative;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      gap: 6px;
+      padding: 22px 16px;
+      border: 1.8px dashed #9dc2a6;
+      border-radius: 14px;
+      background: #f6fbf7;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+    .dropzone.dragover {
+      border-color: var(--brand);
+      background: #e9f6ec;
+    }
+    .dropzone input {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+    .dz-title { font-weight: 700; font-size: 14.5px; }
+    .dz-sub { font-size: 12.5px; color: var(--muted); }
+
+    .preview-box {
+      display: none;
+      margin-top: 12px;
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      background: #0d1710;
+    }
+    .preview-box img {
+      display: block;
+      width: 100%;
+      max-height: 240px;
+      object-fit: cover;
+    }
+    .clear-img {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      border: 0;
+      border-radius: 999px;
+      background: rgba(19, 34, 23, 0.78);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 10px;
+      cursor: pointer;
+    }
+
+    .actions-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .btn-primary {
+      border: 0;
+      border-radius: 12px;
+      background: var(--brand);
+      color: #fff;
+      font-weight: 700;
+      font-size: 15px;
+      padding: 13px 16px;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+    .btn-primary:hover { background: var(--brand-dark); }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-ghost {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--surface-soft);
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 13.5px;
+      padding: 12px 14px;
+      cursor: pointer;
+    }
+    .btn-ghost:hover { border-color: #9ec0a6; }
+
+    .empty-state {
+      border: 1px dashed var(--line);
+      border-radius: 14px;
+      padding: 20px;
+      background: var(--surface-soft);
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .status-line {
+      display: none;
+      margin-bottom: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+    .status-line.loading {
+      display: block;
+      background: var(--brand-soft);
+      color: var(--brand-dark);
+    }
+    .status-line.error {
+      display: block;
+      background: var(--red-bg);
+      color: var(--red-ink);
+    }
+
+    .result-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .result-title {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+    }
+    .badges {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--brand-soft);
+      color: var(--brand-dark);
+    }
+    .badge.warn {
+      background: var(--amber-bg);
+      color: var(--amber-ink);
+    }
+    .badge.high {
+      background: var(--red-bg);
+      color: var(--red-ink);
+    }
+    .res-block {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+    }
+    .res-block h4 {
+      margin: 0 0 6px;
+      font-size: 13.5px;
+      color: var(--ink);
+    }
+    .res-block ul, .res-block ol {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .res-block li { margin-bottom: 5px; }
+    .local-callout {
+      margin-top: 12px;
+      background: var(--brand-soft);
+      border: 1px solid #c5e3cd;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 13.5px;
+      color: var(--brand-dark);
+    }
+    .warn-callout {
+      margin-top: 10px;
+      background: var(--amber-bg);
+      border: 1px solid #f4deb0;
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 13px;
+      color: var(--amber-ink);
+    }
+
+    .history-wrap {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+    }
+    .history-item {
+      width: 100%;
+      text-align: left;
+      border: 1px solid var(--line);
+      background: var(--surface-soft);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-top: 8px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      color: var(--ink);
+      font-size: 13.5px;
+    }
+    .history-item:hover { border-color: #9ec0a6; }
+
+    .section {
+      margin: 28px 0;
+    }
+    .section h2 {
+      margin: 0 0 6px;
+      font-size: 22px;
+      letter-spacing: -0.02em;
+    }
+    .section p.lead {
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: 14.5px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+    .mini-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px;
+    }
+    .mini-card h3 {
+      margin: 0 0 6px;
+      font-size: 15.5px;
+    }
+    .mini-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13.5px;
+    }
+
+    footer {
+      margin-top: 34px;
+      padding: 20px 0 34px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    @media (max-width: 860px) {
+      .workspace, .grid-3 { grid-template-columns: 1fr; }
+      .nav-link { display: none; }
+    }
+    @media (max-width: 520px) {
+      .two-col, .actions-row { grid-template-columns: 1fr; }
+      .card { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="#top">
+        <span class="brand-mark">A</span>
+        <span>AgroAI Shovot</span>
+      </a>
+      <div class="nav-right">
+        <a class="nav-link" href="#muammolar">Mahalliy yechimlar</a>
+        <a class="nav-link" href="#tariflar">Tariflar</a>
+        <span class="quota-pill" id="quotaBadge">5/5 bepul</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" id="top">
+    <section class="hero">
+      <span class="eyebrow">Xorazm va Shovot issiqxona hamda tomorqalari uchun</span>
+      <h1>Barg rasmidan kasallikni 5 soniyada aniqlang</h1>
+      <p class="hero-sub">
+        Shoʻrlangan tuproq, suv tanqisligi va issiqxona namligi sharoitiga mos oʻzbekcha tavsiyalar.
+        Xavfli dori nomi oʻrniga xavfsiz, bugunoq bajariladigan parvarish choralarini olasiz.
+      </p>
+      <div class="trust-row">
+        <span class="trust-chip">Oʻzbek tilida sodda tushuntirish</span>
+        <span class="trust-chip">Telefon kamerasidan toʻgʻridan-toʻgʻri rasm</span>
+        <span class="trust-chip">Shoʻrlanish va tomchilatib sugʻorish hisobga olinadi</span>
+      </div>
+    </section>
+
+    <section class="workspace" aria-label="AI barg tahlili">
+      <div class="card">
+        <h2 class="card-title">1. Ekin va rasmni kiriting</h2>
+        <p class="card-sub">Yorugʻ joyda bargning old va zararlangan qismini yaqinroqdan rasmga oling.</p>
+
+        <span class="field-label">Ekin turi</span>
+        <div class="chip-group" id="cropChips">
+          <button type="button" class="chip-btn active" data-crop="Pomidor">Pomidor</button>
+          <button type="button" class="chip-btn" data-crop="Bodring">Bodring</button>
+          <button type="button" class="chip-btn" data-crop="Qalampir">Qalampir</button>
+          <button type="button" class="chip-btn" data-crop="Qovun / Tarvuz">Qovun / Tarvuz</button>
+          <button type="button" class="chip-btn" data-crop="Boshqa ekin">Boshqa ekin</button>
+        </div>
+
+        <div class="two-col">
+          <div>
+            <label class="field-label" for="place">Yetishtirish joyi</label>
+            <select id="place">
+              <option value="Issiqxona">Issiqxona</option>
+              <option value="Ochiq tomorqa">Ochiq tomorqa</option>
+              <option value="Dala maydoni">Dala maydoni</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="soil">Tuproq va suv holati</label>
+            <select id="soil">
+              <option value="Sho'rlanishga moyil">Shoʻrlanishga moyil</option>
+              <option value="Oddiy sug'oriladigan">Oddiy sugʻoriladigan</option>
+              <option value="Suv tanqis hudud">Suv tanqis hudud</option>
+            </select>
+          </div>
+        </div>
+
+        <label class="field-label" for="note">Qoʻshimcha belgi (ixtiyoriy)</label>
+        <input id="note" type="text" placeholder="Masalan: pastki barglar 3 kundan beri sarg'aymoqda" maxlength="140" />
+
+        <span class="field-label">Barg rasmi</span>
+        <label class="dropzone" id="dropzone">
+          <input id="photo" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" />
+          <span class="dz-title">Rasm yuklash yoki kamerani ochish</span>
+          <span class="dz-sub">JPG, PNG yoki WEBP · Avtomatik siqiladi (tez yuklanadi)</span>
+        </label>
+
+        <div class="preview-box" id="previewBox">
+          <img id="previewImg" alt="Yuklangan barg rasmi" />
+          <button type="button" class="clear-img" id="clearImgBtn">Olib tashlash</button>
+        </div>
+
+        <div class="actions-row">
+          <button type="button" class="btn-primary" id="analyzeBtn">AI tahlilini boshlash</button>
+          <button type="button" class="btn-ghost" id="demoBtn">Namuna koʻrish</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">2. Tahlil va parvarish rejasi</h2>
+        <p class="card-sub">Natija shu yerda chiqadi va oxirgi 5 ta tekshiruv brauzeringizda saqlanadi.</p>
+
+        <div class="status-line" id="statusLine"></div>
+
+        <div id="emptyState" class="empty-state">
+          Hozircha rasm tanlanmagan. Barg rasmini yuklang yoki tizim qanday javob berishini koʻrish uchun
+          <strong>«Namuna koʻrish»</strong> tugmasini bosing.
+        </div>
+
+        <div id="resultView" style="display:none;"></div>
+
+        <div class="history-wrap" id="historyWrap" style="display:none;">
+          <strong style="font-size:13.5px;">Soʻnggi tekshiruvlar</strong>
+          <div id="historyList"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="muammolar">
+      <h2>Aholining qaysi real muammosini yechadi?</h2>
+      <p class="lead">Xorazm va Shovot tomorqalarida eng koʻp hosil yoʻqotilishiga olib keladigan 3 ta holatga moslangan.</p>
+      <div class="grid-3">
+        <article class="mini-card">
+          <h3>Shoʻrlanish va kasallikni adashtirish</h3>
+          <p>Barg cheti qurishi baʼzan zamburugʻ emas, tuproq shoʻrlanishi belgisi boʻladi. AI ikki holatni ajratib koʻrsatadi.</p>
+        </article>
+        <article class="mini-card">
+          <h3>Notoʻgʻri dori xarajati</h3>
+          <p>Tasdiqlanmagan kimyoviy dori oʻrniga avval shamollatish, barg tozalash va ildiz ostidan sugʻorish choralarini beradi.</p>
+        </article>
+        <article class="mini-card">
+          <h3>Past internetda ham ishlash</h3>
+          <p>Katta telefon rasmlari brauzerning oʻzida yengil hajmga keltiriladi, shuning uchun qishloq joyda ham tez yuboriladi.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="tariflar">
+      <h2>Oddiy va tushunarli model</h2>
+      <p class="lead">Har bir tomorqa egasi bepul sinab koʻrishi, yirik issiqxonalar esa cheksiz foydalanishi mumkin.</p>
+      <div class="grid-3">
+        <article class="mini-card">
+          <h3>Tomorqa (Bepul)</h3>
+          <p>Oyiga 5 ta rasm tahlili, oʻzbekcha parvarish rejasi va oxirgi 5 ta natija tarixi.</p>
+        </article>
+        <article class="mini-card">
+          <h3>Issiqxona Pro</h3>
+          <p>Cheksiz tahlil, mavsumiy shamollatish va sugʻorish eslatmalari hamda PDF hisobot.</p>
+        </article>
+        <article class="mini-card">
+          <h3>Agrodoʻkon hamkorligi</h3>
+          <p>Mahalliy agronomlar bilan jonli maslahatga yoʻnaltirish va xavfsiz biopreparatlar katalogi.</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="container">
+    AgroAI Shovot — maʼlumot va dastlabki maslahat platformasi. Ogʻir yoki tez tarqalayotgan kasalliklarda mahalliy agronomga murojaat qiling.
+  </footer>
+
+  <script>
+    const MONTHLY_LIMIT = 5;
+    const monthKey = "agroai_shovot_quota_" + new Date().toISOString().slice(0, 7);
+    const historyKey = "agroai_shovot_history_v1";
+
+    let selectedCrop = "Pomidor";
+    let compressedBase64 = "";
+    let compressedMime = "image/jpeg";
+
+    const quotaBadge = document.getElementById("quotaBadge");
+    const cropChips = document.querySelectorAll("#cropChips .chip-btn");
+    const placeEl = document.getElementById("place");
+    const soilEl = document.getElementById("soil");
+    const noteEl = document.getElementById("note");
+    const dropzone = document.getElementById("dropzone");
+    const photoInput = document.getElementById("photo");
+    const previewBox = document.getElementById("previewBox");
+    const previewImg = document.getElementById("previewImg");
+    const clearImgBtn = document.getElementById("clearImgBtn");
+    const analyzeBtn = document.getElementById("analyzeBtn");
+    const demoBtn = document.getElementById("demoBtn");
+    const statusLine = document.getElementById("statusLine");
+    const emptyState = document.getElementById("emptyState");
+    const resultView = document.getElementById("resultView");
+    const historyWrap = document.getElementById("historyWrap");
+    const historyList = document.getElementById("historyList");
+
+    function getUsed() {
+      return Number(localStorage.getItem(monthKey) || "0");
+    }
+
+    function updateQuota() {
+      const left = Math.max(0, MONTHLY_LIMIT - getUsed());
+      quotaBadge.textContent = `${left}/${MONTHLY_LIMIT} bepul`;
+    }
+
+    function setStatus(type, text) {
+      statusLine.className = "status-line" + (type ? " " + type : "");
+      statusLine.textContent = text || "";
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderAnalysis(analysis, cropLabel) {
+      emptyState.style.display = "none";
+      resultView.style.display = "block";
+
+      const severity = String(analysis.severity || "O'rtacha");
+      const sevClass = severity.toLowerCase().includes("jiddiy")
+        ? "badge high"
+        : severity.toLowerCase().includes("o'rta") || severity.toLowerCase().includes("oʻrta")
+          ? "badge warn"
+          : "badge";
+
+      const alts = Array.isArray(analysis.alternatives) && analysis.alternatives.length
+        ? `<div class="res-block"><h4>Boshqa ehtimollar</h4><ul>${analysis.alternatives.map((x) => `<li>${escapeHtml(x)}</li>`).join("")}</ul></div>`
+        : "";
+
+      const signs = Array.isArray(analysis.visibleSigns) && analysis.visibleSigns.length
+        ? `<div class="res-block"><h4>Koʻringan belgilar</h4><ul>${analysis.visibleSigns.map((x) => `<li>${escapeHtml(x)}</li>`).join("")}</ul></div>`
+        : "";
+
+      const actions = Array.isArray(analysis.todayActions) && analysis.todayActions.length
+        ? `<div class="res-block"><h4>Bugun bajariladigan 3 ta xavfsiz chora</h4><ol>${analysis.todayActions.map((x) => `<li>${escapeHtml(x)}</li>`).join("")}</ol></div>`
+        : "";
+
+      resultView.innerHTML = `
+        <div class="result-head">
+          <h3 class="result-title">${escapeHtml(analysis.title || "Tahlil natijasi")}</h3>
+          <div class="badges">
+            <span class="badge">${escapeHtml(cropLabel || selectedCrop)}</span>
+            <span class="badge">Ishonch: ${escapeHtml(analysis.confidence || "O'rta")}</span>
+            <span class="${sevClass}">${escapeHtml(severity)}</span>
+          </div>
+        </div>
+        ${alts}
+        ${signs}
+        ${actions}
+        ${analysis.localTip ? `<div class="local-callout"><strong>Shovot/Xorazm maslahati:</strong> ${escapeHtml(analysis.localTip)}</div>` : ""}
+        ${analysis.agronomWarning ? `<div class="warn-callout"><strong>Agronom eslatmasi:</strong> ${escapeHtml(analysis.agronomWarning)}</div>` : ""}
+      `;
+    }
+
+    function saveHistory(entry) {
+      const items = JSON.parse(localStorage.getItem(historyKey) || "[]");
+      items.unshift(entry);
+      localStorage.setItem(historyKey, JSON.stringify(items.slice(0, 5)));
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const items = JSON.parse(localStorage.getItem(historyKey) || "[]");
+      if (!items.length) {
+        historyWrap.style.display = "none";
+        return;
+      }
+      historyWrap.style.display = "block";
+      historyList.innerHTML = "";
+      items.forEach((item) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "history-item";
+        btn.innerHTML = `<span><strong>${escapeHtml(item.crop)}</strong> — ${escapeHtml(item.analysis.title)}</span><span style="color:#4b5e50;font-size:12px;">${escapeHtml(item.date)}</span>`;
+        btn.addEventListener("click", () => {
+          setStatus("", "");
+          renderAnalysis(item.analysis, item.crop);
+        });
+        historyList.appendChild(btn);
+      });
+    }
+
+    function compressImage(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("Rasmni o'qib bo'lmadi."));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error("Rasm formati noto'g'ri."));
+          img.onload = () => {
+            const maxSide = 1200;
+            let { width, height } = img;
+            if (width > maxSide || height > maxSide) {
+              const ratio = Math.min(maxSide / width, maxSide / height);
+              width = Math.round(width * ratio);
+              height = Math.round(height * ratio);
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, width, height);
+            const dataUrl = canvas.toDataURL("image/jpeg", 0.84);
+            resolve({
+              dataUrl,
+              base64: dataUrl.split(",")[1] || "",
+              mime: "image/jpeg"
+            });
+          };
+          img.src = String(reader.result || "");
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleFile(file) {
+      if (!file) return;
+      setStatus("loading", "Rasm tayyorlanmoqda...");
+      try {
+        const res = await compressImage(file);
+        compressedBase64 = res.base64;
+        compressedMime = res.mime;
+        previewImg.src = res.dataUrl;
+        previewBox.style.display = "block";
+        setStatus("", "");
+      } catch (err) {
+        setStatus("error", err.message);
+      }
+    }
+
+    cropChips.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        cropChips.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        selectedCrop = btn.dataset.crop;
+      });
+    });
+
+    photoInput.addEventListener("change", () => handleFile(photoInput.files[0]));
+
+    ["dragenter", "dragover"].forEach((ev) => {
+      dropzone.addEventListener(ev, (e) => {
+        e.preventDefault();
+        dropzone.classList.add("dragover");
+      });
+    });
+    ["dragleave", "drop"].forEach((ev) => {
+      dropzone.addEventListener(ev, (e) => {
+        e.preventDefault();
+        dropzone.classList.remove("dragover");
+      });
+    });
+    dropzone.addEventListener("drop", (e) => {
+      const file = e.dataTransfer?.files?.[0];
+      if (file) handleFile(file);
+    });
+
+    clearImgBtn.addEventListener("click", () => {
+      compressedBase64 = "";
+      photoInput.value = "";
+      previewImg.src = "";
+      previewBox.style.display = "none";
+      setStatus("", "");
+    });
+
+    demoBtn.addEventListener("click", () => {
+      setStatus("", "");
+      renderAnalysis({
+        isPlant: true,
+        title: "Barg cheti sarg'ayishi (sho'rlanish stressi yoki erta dog'lanish)",
+        confidence: "O'rta",
+        severity: "O'rtacha",
+        alternatives: [
+          "Tuproq sho'rlanishi tufayli tuz to'planishi",
+          "Issiqxona namligi yuqoriligidan boshlangan zamburug'li dog'lanish"
+        ],
+        visibleSigns: [
+          "Pastki barglarning chetida och sariq va quruq hoshiya",
+          "Barg o'rtasidagi tomirlar hali yashil holatda"
+        ],
+        todayActions: [
+          "Eng ko'p zararlangan 2–3 ta pastki bargni toza qaychi bilan olib tashlang.",
+          "Ertalab issiqxonani 20–30 daqiqa shamollatib, bargdagi namlikni kamaytiring.",
+          "Suvni bargga sachratmasdan, ildiz ostiga kam-kam va teng taqsimlab bering."
+        ],
+        localTip: "Shovotning sho'rlanishga moyil tuproqlarida suvni birdan ko'p quyish o'rniga tomchilatib va tez-tez sug'orish ildiz kuyishini kamaytiradi.",
+        agronomWarning: "Agar 3 kun ichida yuqori yosh barglar ham buralib qoraysa, mahalliy agronomga jonli barg namunasini ko'rsating."
+      }, selectedCrop);
+    });
+
+    analyzeBtn.addEventListener("click", async () => {
+      if (!compressedBase64) {
+        setStatus("error", "Avval barg rasmini yuklang yoki «Namuna ko'rish» tugmasini bosing.");
+        return;
+      }
+      if (getUsed() >= MONTHLY_LIMIT) {
+        setStatus("error", "Oylik 5 ta bepul tahlil limiti tugadi. Cheksiz tahlil uchun Issiqxona Pro tarifiga o'ting.");
+        return;
+      }
+
+      analyzeBtn.disabled = true;
+      analyzeBtn.textContent = "Tahlil qilinmoqda...";
+      setStatus("loading", "Rasm AI agronomga yuborildi, bir necha soniya kuting...");
+
+      try {
+        const res = await fetch("/api/analyze", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            imageBase64: compressedBase64,
+            mimeType: compressedMime,
+            crop: selectedCrop,
+            place: placeEl.value,
+            soil: soilEl.value,
+            symptomNote: noteEl.value.trim()
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.error || "Tahlil vaqtida xatolik yuz berdi.");
+        }
+
+        setStatus("", "");
+        renderAnalysis(data.analysis, selectedCrop);
+        localStorage.setItem(monthKey, String(getUsed() + 1));
+        updateQuota();
+        saveHistory({
+          crop: selectedCrop,
+          date: new Date().toLocaleDateString("uz-UZ"),
+          analysis: data.analysis
+        });
+      } catch (err) {
+        setStatus("error", err.message);
+      } finally {
+        analyzeBtn.disabled = false;
+        analyzeBtn.textContent = "AI tahlilini boshlash";
+      }
+    });
+
+    updateQuota();
+    renderHistory();
+  </script>
+</body>
+</html>

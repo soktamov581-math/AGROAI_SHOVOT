@@ -1,0 +1,7 @@
+{
+  "name": "agroai-shovot",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Xorazm va Shovot sharoitida issiqxona hamda tomorqa ekinlari kasalliklarini rasm orqali tahlil qiluvchi AI veb-platforma."
+}
